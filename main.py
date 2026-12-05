@@ -899,13 +899,21 @@ def draw_map(cv, x, y, w, h):
     for lat in (-60, -30, 0, 30, 60):
         _, gy = px(0, lat)
         cv.line(x + 4, gy, x + w - 4, gy, (205, 212, 220), 1)
+    # pins crowd in the Middle East / South Asia, so the busiest ones get a
+    # small display offset plus a leader line back to the true location.
+    OFFSETS = {2: (14, -10), 4: (-18, 12), 5: (0, 0), 6: (-16, -10),
+               8: (-18, 10), 11: (14, 10), 12: (0, -10)}
     for (n, lon, lat, label) in PINS:
         px_, py_ = px(lon, lat)
-        cv.disc(px_, py_, 7, RED)
-        cv.disc(px_, py_, 5, (255, 255, 255))
+        dx, dy = OFFSETS.get(n, (0, 0))
+        lx, ly = px_ + dx, py_ + dy
+        if (dx, dy) != (0, 0):
+            cv.line(px_, py_, lx, ly, RED, 1)
+        cv.disc(lx, ly, 8, RED)
+        cv.disc(lx, ly, 6, (255, 255, 255))
         s = str(n)
         tw = BOLD.text_width(s, 9)
-        cv.text(px_ - tw / 2, py_ - 4.5, s, BOLD, 9, RED)
+        cv.text(lx - tw / 2, ly - 4.5, s, BOLD, 9, RED)
 
 
 def render():
